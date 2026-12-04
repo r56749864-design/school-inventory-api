@@ -1,3 +1,4 @@
+
 {
   "name": "school-inventory-api",
   "version": "1.0.0",
@@ -6,7 +7,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test": "jest"
+    "test": "jest",
+    "seed": "node scripts/seed.js"
   },
   "keywords": [],
   "author": "",

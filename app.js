@@ -36,17 +36,27 @@ app.use(async (req, res, next) => {
   }
 });
 
-// Swagger Documentation
+// Root Endpoint
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Welcome to School Inventory API',
+    version: '1.0.0',
+    documentation: '/api-docs/'
+  });
+});
+
+// Swagger Documentation using CDN
 app.use(
   '/api-docs',
   swaggerUi.serve,
   swaggerUi.setup(swaggerSpec, {
-    customCssUrl: '/api-docs/swagger-ui.css',
+    customCssUrl:
+      'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css',
     customJs: [
-      '/api-docs/swagger-ui-bundle.js',
-      '/api-docs/swagger-ui-standalone-preset.js'
-    ],
-    customfavIcon: '/api-docs/favicon-32x32.png'
+      'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js',
+      'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-standalone-preset.js'
+    ]
   })
 );
 
