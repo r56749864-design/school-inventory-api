@@ -1,3 +1,4 @@
+
 const jwt = require('jsonwebtoken');
 const User = require('../model/user');
 const AppError = require('../util/appError');
@@ -22,10 +23,27 @@ const protect = catchAsync(async (req, res, next) => {
   }
 
   // Verify JWT Token
-  const decoded = jwt.verify(
-    token,
-    process.env.JWT_SECRET
-  );
+  let decoded;
+
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (error) {
+    if (error.name === 'TokenExpiredError') {
+      throw new AppError(
+        'Your token has expired. Please login again.',
+        401
+      );
+    }
+
+    if (error.name === 'JsonWebTokenError') {
+      throw new AppError(
+        'Invalid token. Please login again.',
+        401
+      );
+    }
+
+    throw error;
+  }
 
   // Check if user still exists
   const currentUser = await User.findById(decoded.id);
