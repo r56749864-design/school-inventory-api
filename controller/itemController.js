@@ -6,8 +6,26 @@ const createActivityLog = require('../service/activityLogService');
 
 // Get All Items (Public) - Pagination, Filters, Sorting & Search
 const getAllItems = catchAsync(async (req, res, next) => {
-  const page = Math.max(parseInt(req.query.page) || 1, 1);
-  const limit = Math.max(parseInt(req.query.limit) || 10, 1);
+  const pageInput = req.query.page;
+  const limitInput = req.query.limit;
+
+  const page = pageInput === undefined ? 1 : Number(pageInput);
+  const limit = limitInput === undefined ? 10 : Number(limitInput);
+
+  if (!Number.isInteger(page) || page < 1) {
+    throw new AppError(
+      'Page must be a positive integer.',
+      400
+    );
+  }
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    throw new AppError(
+      'Limit must be an integer between 1 and 100.',
+      400
+    );
+  }
+
   const skip = (page - 1) * limit;
 
   const filter = {
