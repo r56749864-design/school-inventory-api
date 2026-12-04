@@ -1,6 +1,31 @@
 
 const { body, param, validationResult } = require('express-validator');
 
+const allowedItemFields = [
+  'name',
+  'description',
+  'stock',
+  'condition',
+  'imageUrl',
+  'category'
+];
+
+const validateAllowedFields = (req, res, next) => {
+  const invalidFields = Object.keys(req.body).filter(
+    (field) => !allowedItemFields.includes(field)
+  );
+
+  if (invalidFields.length > 0) {
+    return res.status(400).json({
+      success: false,
+      message: 'Request contains unsupported fields.',
+      fields: invalidFields
+    });
+  }
+
+  next();
+};
+
 const validate = (req, res, next) => {
   const errors = validationResult(req);
 
@@ -16,6 +41,8 @@ const validate = (req, res, next) => {
 };
 
 const createItemValidator = [
+  validateAllowedFields,
+
   body('name')
     .isString()
     .withMessage('Item name must be a string')
@@ -55,6 +82,8 @@ const createItemValidator = [
 ];
 
 const updateItemValidator = [
+  validateAllowedFields,
+
   body('name')
     .optional()
     .isString()
