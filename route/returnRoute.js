@@ -71,10 +71,16 @@ router.get('/', restrictTo('admin'), getAllReturns);
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - loanId
+ *               - condition
  *             properties:
- *               loan:
+ *               loanId:
  *                 type: string
  *                 description: Loan ID
+ *               condition:
+ *                 type: string
+ *                 enum: [good, minor_damage, major_damage]
  *     responses:
  *       201:
  *         description: Return request submitted successfully
@@ -103,13 +109,17 @@ router.post('/', createReturnValidator, createReturn);
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - status
  *             properties:
- *               action:
+ *               status:
  *                 type: string
- *                 enum: [approve, reject]
+ *                 enum: [approved, rejected]
  *     responses:
  *       200:
  *         description: Return request verified successfully
+ *       400:
+ *         description: Invalid status or return request
  *       403:
  *         description: Admin access required
  */

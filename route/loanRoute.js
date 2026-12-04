@@ -37,20 +37,27 @@ router.use(protect);
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - item
+ *               - quantity
+ *               - dueDate
  *             properties:
  *               item:
  *                 type: string
+ *                 description: Item ID
  *               quantity:
  *                 type: integer
  *                 minimum: 1
  *               dueDate:
  *                 type: string
- *                 format: date
+ *                 format: date-time
  *     responses:
  *       201:
  *         description: Loan request created successfully
  *       400:
  *         description: Invalid request or insufficient stock
+ *       404:
+ *         description: Item not found
  */
 router.post('/', createLoan);
 

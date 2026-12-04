@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 
 const loanSchema = new mongoose.Schema({
@@ -30,7 +31,6 @@ const loanSchema = new mongoose.Schema({
     type: String,
     enum: [
       'pending',
-      'approved',
       'rejected',
       'borrowed',
       'returned',
@@ -41,7 +41,6 @@ const loanSchema = new mongoose.Schema({
   dueDate: {
     type: Date
   },
-
   created_by: {
     type: String,
     default: 'system'

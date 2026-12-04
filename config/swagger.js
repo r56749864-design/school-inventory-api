@@ -63,8 +63,7 @@ const options = {
             role: {
               type: 'string',
               enum: ['admin', 'user']
-            },
-            ...{}
+            }
           }
         },
         Category: {
@@ -121,7 +120,6 @@ const options = {
               type: 'string',
               enum: [
                 'pending',
-                'approved',
                 'rejected',
                 'borrowed',
                 'returned',
