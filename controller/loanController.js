@@ -49,10 +49,12 @@ const createLoan = catchAsync(async (req, res, next) => {
 });
 
 const verifyLoan = catchAsync(async (req, res, next) => {
-  const { action } = req.body;
+  const { status } = req.body;
 
-  if (!['approve', 'reject'].includes(action)) {
-    return next(new AppError('Action must be approve or reject', 400));
+  if (!['approved', 'rejected'].includes(status)) {
+    return next(
+      new AppError('Status must be approved or rejected', 400)
+    );
   }
 
   const session = await mongoose.startSession();
@@ -70,7 +72,7 @@ const verifyLoan = catchAsync(async (req, res, next) => {
         throw new AppError('Loan is not pending verification', 400);
       }
 
-      if (action === 'approve') {
+      if (status === 'approved') {
         const updatedItem = await Item.findOneAndUpdate(
           {
             _id: loan.item,
@@ -104,7 +106,7 @@ const verifyLoan = catchAsync(async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      message: action === 'approve'
+      message: status === 'approved'
         ? 'Loan approved successfully'
         : 'Loan rejected successfully',
       data: { loan: verifiedLoan }
@@ -114,7 +116,6 @@ const verifyLoan = catchAsync(async (req, res, next) => {
   }
 });
 
-// User: melihat riwayat peminjaman sendiri
 const getMyLoans = catchAsync(async (req, res) => {
   const loans = await Loan.find({
     user: req.user._id,
@@ -128,7 +129,6 @@ const getMyLoans = catchAsync(async (req, res) => {
   });
 });
 
-// User: melihat detail peminjaman milik sendiri
 const getMyLoanById = catchAsync(async (req, res, next) => {
   const loan = await Loan.findOne({
     _id: req.params.id,
@@ -146,7 +146,6 @@ const getMyLoanById = catchAsync(async (req, res, next) => {
   });
 });
 
-// Admin: melihat seluruh data peminjaman
 const getAllLoans = catchAsync(async (req, res) => {
   const loans = await Loan.find({
     archived: false
@@ -161,7 +160,6 @@ const getAllLoans = catchAsync(async (req, res) => {
   });
 });
 
-// Admin: melihat detail peminjaman mana pun
 const getLoanById = catchAsync(async (req, res, next) => {
   const loan = await Loan.findOne({
     _id: req.params.id,

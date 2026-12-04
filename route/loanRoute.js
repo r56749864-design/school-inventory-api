@@ -151,16 +151,20 @@ router.get('/:id', restrictTo('admin'), getLoanById);
  *           schema:
  *             type: object
  *             required:
- *               - action
+ *               - status
  *             properties:
- *               action:
+ *               status:
  *                 type: string
- *                 enum: [approve, reject]
+ *                 enum: [approved, rejected]
  *     responses:
  *       200:
  *         description: Loan verification completed
+ *       400:
+ *         description: Invalid status or loan is not pending
  *       403:
  *         description: Admin access required
+ *       404:
+ *         description: Loan not found
  */
 router.patch('/:id/status', restrictTo('admin'), verifyLoan);
 
