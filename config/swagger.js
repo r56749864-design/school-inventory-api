@@ -36,6 +36,148 @@ const options = {
           type: 'http',
           scheme: 'bearer',
           bearerFormat: 'JWT'
+        },
+        apiKeyAuth: {
+          type: 'apiKey',
+          in: 'header',
+          name: 'x-api-key'
+        }
+      },
+      schemas: {
+        Metadata: {
+          type: 'object',
+          properties: {
+            created_by: { type: 'string', example: 'admin' },
+            updated_by: { type: 'string', example: 'admin' },
+            created_at: { type: 'string', format: 'date-time' },
+            updated_at: { type: 'string', format: 'date-time' },
+            archived: { type: 'boolean', default: false }
+          }
+        },
+        User: {
+          type: 'object',
+          properties: {
+            _id: { type: 'string' },
+            name: { type: 'string', example: 'Admin Sekolah' },
+            email: { type: 'string', format: 'email' },
+            role: {
+              type: 'string',
+              enum: ['admin', 'user']
+            },
+            ...{}
+          }
+        },
+        Category: {
+          type: 'object',
+          properties: {
+            _id: { type: 'string' },
+            name: { type: 'string', example: 'Elektronik' },
+            description: { type: 'string' },
+            created_by: { type: 'string' },
+            updated_by: { type: 'string' },
+            created_at: { type: 'string', format: 'date-time' },
+            updated_at: { type: 'string', format: 'date-time' },
+            archived: { type: 'boolean' }
+          },
+          required: ['name']
+        },
+        Item: {
+          type: 'object',
+          properties: {
+            _id: { type: 'string' },
+            name: { type: 'string', example: 'Laptop' },
+            description: { type: 'string' },
+            stock: { type: 'integer', minimum: 0 },
+            condition: {
+              type: 'string',
+              enum: ['good', 'minor_damage', 'major_damage']
+            },
+            imageUrl: { type: 'string' },
+            category: { type: 'string', description: 'Category ObjectId' },
+            created_by: { type: 'string' },
+            updated_by: { type: 'string' },
+            created_at: { type: 'string', format: 'date-time' },
+            updated_at: { type: 'string', format: 'date-time' },
+            archived: { type: 'boolean' }
+          },
+          required: ['name', 'stock', 'category']
+        },
+        Loan: {
+          type: 'object',
+          properties: {
+            _id: { type: 'string' },
+            user: { type: 'string', description: 'User ObjectId' },
+            item: { type: 'string', description: 'Item ObjectId' },
+            itemSnapshot: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                category: { type: 'string' }
+              },
+              required: ['name', 'category']
+            },
+            quantity: { type: 'integer', minimum: 1 },
+            status: {
+              type: 'string',
+              enum: [
+                'pending',
+                'approved',
+                'rejected',
+                'borrowed',
+                'returned',
+                'overdue'
+              ]
+            },
+            dueDate: { type: 'string', format: 'date-time' },
+            created_by: { type: 'string' },
+            updated_by: { type: 'string' },
+            created_at: { type: 'string', format: 'date-time' },
+            updated_at: { type: 'string', format: 'date-time' },
+            archived: { type: 'boolean' }
+          },
+          required: ['user', 'item', 'quantity']
+        },
+        Return: {
+          type: 'object',
+          properties: {
+            _id: { type: 'string' },
+            loan: { type: 'string', description: 'Loan ObjectId' },
+            returnDate: { type: 'string', format: 'date-time' },
+            condition: {
+              type: 'string',
+              enum: ['good', 'minor_damage', 'major_damage']
+            },
+            status: {
+              type: 'string',
+              enum: ['pending', 'approved', 'rejected']
+            },
+            created_by: { type: 'string' },
+            updated_by: { type: 'string' },
+            created_at: { type: 'string', format: 'date-time' },
+            updated_at: { type: 'string', format: 'date-time' },
+            archived: { type: 'boolean' }
+          },
+          required: ['loan']
+        },
+        ActivityLog: {
+          type: 'object',
+          properties: {
+            _id: { type: 'string' },
+            user: {
+              type: 'string',
+              nullable: true,
+              description: 'User ObjectId'
+            },
+            activityType: { type: 'string' },
+            description: { type: 'string' },
+            source: { type: 'string', default: 'internal' },
+            created_by: { type: 'string' },
+            updated_by: { type: 'string' },
+            created_at: { type: 'string', format: 'date-time' },
+            updated_at: { type: 'string', format: 'date-time' },
+            archived: { type: 'boolean' }
+          },
+          required: ['activityType', 'description']
         }
       }
     }

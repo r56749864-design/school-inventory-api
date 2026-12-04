@@ -25,13 +25,8 @@ const verifyApiKey = require('../middleware/verifyApiKey');
  *   post:
  *     summary: Receive external activity callback
  *     tags: [External Activity]
- *     parameters:
- *       - in: header
- *         name: x-api-key
- *         required: true
- *         schema:
- *           type: string
- *         description: External API authentication key
+ *     security:
+ *       - apiKeyAuth: []
  *     requestBody:
  *       required: true
  *       content:

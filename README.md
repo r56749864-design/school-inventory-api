@@ -1,3 +1,4 @@
+
 # School Inventory API
 
 RESTful API untuk mengelola inventaris sekolah, termasuk data barang, kategori, pengguna, peminjaman, pengembalian, dan aktivitas sistem.
@@ -34,6 +35,7 @@ RESTful API untuk mengelola inventaris sekolah, termasuk data barang, kategori, 
 
 ```text
 school-inventory-api/
+├── api/
 ├── config/
 ├── controller/
 ├── middleware/
@@ -43,9 +45,11 @@ school-inventory-api/
 ├── tests/
 ├── util/
 ├── validator/
+├── .env.example
 ├── .gitignore
 ├── app.js
 ├── index.js
+├── vercel.json
 ├── package.json
 └── README.md
 ```
@@ -72,34 +76,70 @@ npm install
 
 ## Konfigurasi Environment
 
-Buat file `.env` di folder utama project dan isi konfigurasi sesuai kebutuhan aplikasi.
+Buat file `.env` di folder utama project dengan mengacu pada `.env.example`.
 
-Jangan mengunggah file `.env` atau membagikan nilai secret ke repository publik.
+Variabel environment yang diperlukan:
+
+- `PORT`
+- `NODE_ENV`
+- `MONGO_URI`
+- `TEST_MONGO_URI`
+- `JWT_SECRET`
+
+Gunakan nilai konfigurasi milik sendiri. Jangan mengunggah file `.env` atau membagikan informasi rahasia ke repository publik.
 
 ## Menjalankan Aplikasi
+
+Jalankan server lokal:
 
 ```bash
 npm start
 ```
 
-## API Documentation
-
-Setelah server berjalan, buka:
+Server lokal berjalan pada:
 
 ```text
-http://localhost:3000/api-docs
+http://localhost:5000
 ```
 
-Dokumentasi Swagger menyediakan daftar endpoint dan fitur pengujian API.
+## API Documentation
+
+Dokumentasi API tersedia melalui Swagger UI.
+
+**Production (Vercel):**
+
+https://school-inventory-api.vercel.app/api-docs/
+
+**Local Development:**
+
+http://localhost:5000/api-docs/
+
+Swagger menyediakan dokumentasi endpoint, parameter, request body, response, dan fitur pengujian API.
 
 ## Testing
 
-Jalankan automated test dengan:
+Jalankan automated test menggunakan:
 
 ```bash
 npm test
 ```
 
+Pengujian menggunakan Jest dan Supertest.
+
 ## Repository
 
-GitHub: https://github.com/r56749864-design/school-inventory-api
+GitHub:
+
+https://github.com/r56749864-design/school-inventory-api
+
+## Deployment
+
+API telah di-deploy menggunakan Vercel.
+
+Production API URL:
+
+https://school-inventory-api.vercel.app
+
+Swagger Documentation:
+
+https://school-inventory-api.vercel.app/api-docs/
