@@ -4,8 +4,14 @@ const mongoose = require('mongoose');
 let isConnected = false;
 
 const connectDB = async () => {
-  if (isConnected && mongoose.connection.readyState === 1) {
+  // Gunakan koneksi yang sudah aktif.
+  if (mongoose.connection.readyState === 1) {
+    isConnected = true;
     return;
+  }
+
+  if (isConnected && mongoose.connection.readyState !== 1) {
+    isConnected = false;
   }
 
   try {

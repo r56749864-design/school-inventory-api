@@ -1,44 +1,13 @@
 
-const mongoose = require('mongoose');
-const Loan = require('../model/loan');
-const Item = require('../model/item');
 const catchAsync = require('../util/catchAsync');
-const AppError = require('../util/appError');
+const loanService = require('../service/loanService');
 
-const createLoan = catchAsync(async (req, res, next) => {
-  const { item, quantity, dueDate } = req.body;
-
-  const requestedQuantity = Number(quantity);
-
-  if (!Number.isInteger(requestedQuantity) || requestedQuantity < 1) {
-    return next(new AppError('Quantity must be a positive integer', 400));
-  }
-
-  const selectedItem = await Item.findOne({
-    _id: item,
-    archived: false
-  }).populate('category', 'name');
-
-  if (!selectedItem) {
-    return next(new AppError('Item not found', 404));
-  }
-
-  if (selectedItem.stock < requestedQuantity) {
-    return next(new AppError('Insufficient item stock', 400));
-  }
-
-  const loan = await Loan.create({
-    user: req.user._id,
-    item: selectedItem._id,
-    itemSnapshot: {
-      name: selectedItem.name,
-      category: selectedItem.category.name
-    },
-    quantity: requestedQuantity,
-    dueDate,
-    status: 'pending',
-    created_by: req.user._id.toString(),
-    updated_by: req.user._id.toString()
+const createLoan = catchAsync(async (req, res) => {
+  const loan = await loanService.createLoan({
+    userId: req.user._id,
+    itemId: req.body.item,
+    quantity: req.body.quantity,
+    dueDate: req.body.dueDate
   });
 
   res.status(201).json({
@@ -48,79 +17,26 @@ const createLoan = catchAsync(async (req, res, next) => {
   });
 });
 
-const verifyLoan = catchAsync(async (req, res, next) => {
+const verifyLoan = catchAsync(async (req, res) => {
   const { status } = req.body;
 
-  if (!['approved', 'rejected'].includes(status)) {
-    return next(
-      new AppError('Status must be approved or rejected', 400)
-    );
-  }
+  const loan = await loanService.verifyLoan({
+    loanId: req.params.id,
+    status,
+    userId: req.user._id
+  });
 
-  const session = await mongoose.startSession();
-  let verifiedLoan;
-
-  try {
-    await session.withTransaction(async () => {
-      const loan = await Loan.findById(req.params.id).session(session);
-
-      if (!loan || loan.archived) {
-        throw new AppError('Loan not found', 404);
-      }
-
-      if (loan.status !== 'pending') {
-        throw new AppError('Loan is not pending verification', 400);
-      }
-
-      if (status === 'approved') {
-        const updatedItem = await Item.findOneAndUpdate(
-          {
-            _id: loan.item,
-            archived: false,
-            stock: { $gte: loan.quantity }
-          },
-          {
-            $inc: { stock: -loan.quantity },
-            $set: { updated_by: req.user._id.toString() }
-          },
-          { new: true, session }
-        );
-
-        if (!updatedItem) {
-          throw new AppError(
-            'Insufficient item stock for loan approval',
-            400
-          );
-        }
-
-        loan.status = 'borrowed';
-      } else {
-        loan.status = 'rejected';
-      }
-
-      loan.updated_by = req.user._id.toString();
-      await loan.save({ session });
-
-      verifiedLoan = loan;
-    });
-
-    res.status(200).json({
-      success: true,
-      message: status === 'approved'
-        ? 'Loan approved successfully'
-        : 'Loan rejected successfully',
-      data: { loan: verifiedLoan }
-    });
-  } finally {
-    await session.endSession();
-  }
+  res.status(200).json({
+    success: true,
+    message: status === 'approved'
+      ? 'Loan approved successfully'
+      : 'Loan rejected successfully',
+    data: { loan }
+  });
 });
 
 const getMyLoans = catchAsync(async (req, res) => {
-  const loans = await Loan.find({
-    user: req.user._id,
-    archived: false
-  }).sort({ created_at: -1 });
+  const loans = await loanService.getMyLoans(req.user._id);
 
   res.status(200).json({
     success: true,
@@ -129,16 +45,11 @@ const getMyLoans = catchAsync(async (req, res) => {
   });
 });
 
-const getMyLoanById = catchAsync(async (req, res, next) => {
-  const loan = await Loan.findOne({
-    _id: req.params.id,
-    user: req.user._id,
-    archived: false
+const getMyLoanById = catchAsync(async (req, res) => {
+  const loan = await loanService.getMyLoanById({
+    loanId: req.params.id,
+    userId: req.user._id
   });
-
-  if (!loan) {
-    return next(new AppError('Loan not found', 404));
-  }
 
   res.status(200).json({
     success: true,
@@ -147,11 +58,7 @@ const getMyLoanById = catchAsync(async (req, res, next) => {
 });
 
 const getAllLoans = catchAsync(async (req, res) => {
-  const loans = await Loan.find({
-    archived: false
-  })
-    .populate('user', 'name email')
-    .sort({ created_at: -1 });
+  const loans = await loanService.getAllLoans();
 
   res.status(200).json({
     success: true,
@@ -160,15 +67,8 @@ const getAllLoans = catchAsync(async (req, res) => {
   });
 });
 
-const getLoanById = catchAsync(async (req, res, next) => {
-  const loan = await Loan.findOne({
-    _id: req.params.id,
-    archived: false
-  }).populate('user', 'name email');
-
-  if (!loan) {
-    return next(new AppError('Loan not found', 404));
-  }
+const getLoanById = catchAsync(async (req, res) => {
+  const loan = await loanService.getLoanById(req.params.id);
 
   res.status(200).json({
     success: true,
