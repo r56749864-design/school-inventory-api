@@ -46,6 +46,11 @@ app.get('/', (req, res) => {
   });
 });
 
+// Swagger JSON Specification
+app.get('/api-docs.json', (req, res) => {
+  res.status(200).json(swaggerSpec);
+});
+
 // Swagger Documentation using CDN
 app.use(
   '/api-docs',
