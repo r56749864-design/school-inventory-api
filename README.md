@@ -1,4 +1,3 @@
-
 # School Inventory API
 
 RESTful API untuk mengelola inventaris sekolah, termasuk data barang, kategori, pengguna, peminjaman, pengembalian, dan aktivitas sistem.
@@ -108,7 +107,8 @@ Dokumentasi API tersedia melalui Swagger UI.
 
 **Production (Vercel):**
 
-https://school-inventory-api.vercel.app/api-docs/
+- Swagger UI: https://school-inventory-api.vercel.app/api-docs/
+- Swagger JSON: https://school-inventory-api.vercel.app/api-docs.json
 
 **Local Development:**
 

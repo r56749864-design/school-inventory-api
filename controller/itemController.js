@@ -13,10 +13,7 @@ const getAllItems = catchAsync(async (req, res, next) => {
   const limit = limitInput === undefined ? 10 : Number(limitInput);
 
   if (!Number.isInteger(page) || page < 1) {
-    throw new AppError(
-      'Page must be a positive integer.',
-      400
-    );
+    throw new AppError('Page must be a positive integer.', 400);
   }
 
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
@@ -133,16 +130,32 @@ const createItem = catchAsync(async (req, res, next) => {
 
 // Update Item (Admin Only)
 const updateItem = catchAsync(async (req, res, next) => {
+  const allowedFields = [
+    'name',
+    'description',
+    'stock',
+    'condition',
+    'imageUrl',
+    'category'
+  ];
+
+  const updateData = {};
+
+  allowedFields.forEach((field) => {
+    if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+      updateData[field] = req.body[field];
+    }
+  });
+
+  updateData.updated_by = req.user._id;
+  updateData.updated_at = Date.now();
+
   const item = await Item.findOneAndUpdate(
     {
       _id: req.params.id,
       archived: false
     },
-    {
-      ...req.body,
-      updated_by: req.user._id,
-      updated_at: Date.now()
-    },
+    updateData,
     {
       new: true,
       runValidators: true

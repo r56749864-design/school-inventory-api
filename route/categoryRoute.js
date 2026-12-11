@@ -19,9 +19,6 @@ const {
 const protect = require('../middleware/protect');
 const restrictTo = require('../middleware/restrictTo');
 
-// Admin Only Routes
-router.use(protect, restrictTo('admin'));
-
 /**
  * @swagger
  * tags:
@@ -35,8 +32,6 @@ router.use(protect, restrictTo('admin'));
  *   get:
  *     summary: Get all categories
  *     tags: [Categories]
- *     security:
- *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Categories retrieved successfully
@@ -49,8 +44,6 @@ router.get('/', getAllCategories);
  *   get:
  *     summary: Get category by ID
  *     tags: [Categories]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -83,7 +76,13 @@ router.get('/:id', categoryIdValidator, getCategory);
  *       201:
  *         description: Category created successfully
  */
-router.post('/', createCategoryValidator, createCategory);
+router.post(
+  '/',
+  protect,
+  restrictTo('admin'),
+  createCategoryValidator,
+  createCategory
+);
 
 /**
  * @swagger
@@ -111,6 +110,8 @@ router.post('/', createCategoryValidator, createCategory);
  */
 router.put(
   '/:id',
+  protect,
+  restrictTo('admin'),
   categoryIdValidator,
   updateCategoryValidator,
   updateCategory
@@ -134,6 +135,12 @@ router.put(
  *       200:
  *         description: Category deleted successfully
  */
-router.delete('/:id', categoryIdValidator, deleteCategory);
+router.delete(
+  '/:id',
+  protect,
+  restrictTo('admin'),
+  categoryIdValidator,
+  deleteCategory
+);
 
 module.exports = router;
