@@ -1,4 +1,3 @@
-
 const AppError = require('../util/appError');
 
 const verifyApiKey = (req, res, next) => {
@@ -12,9 +11,15 @@ const verifyApiKey = (req, res, next) => {
     );
   }
 
-  if (!apiKey || apiKey !== expectedApiKey) {
+  if (!apiKey) {
     return next(
-      new AppError('Invalid or missing API Key', 401)
+      new AppError('API Key tidak ditemukan', 401)
+    );
+  }
+
+  if (apiKey !== expectedApiKey) {
+    return next(
+      new AppError('API Key tidak valid', 403)
     );
   }
 
