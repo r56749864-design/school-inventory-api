@@ -1,4 +1,3 @@
-
 const Item = require('../model/item');
 const AppError = require('../util/appError');
 const catchAsync = require('../util/catchAsync');
@@ -55,15 +54,15 @@ const getAllItems = catchAsync(async (req, res, next) => {
     'updated_at'
   ];
 
-  const sortField = allowedSortFields.includes(sortBy)
-    ? sortBy
-    : 'created_at';
+  if (!allowedSortFields.includes(sortBy)) {
+    throw new AppError('Kolom sorting tidak valid', 400);
+  }
 
   const totalItems = await Item.countDocuments(filter);
 
   const items = await Item.find(filter)
     .populate('category', 'name')
-    .sort({ [sortField]: order })
+    .sort({ [sortBy]: order })
     .skip(skip)
     .limit(limit);
 
@@ -77,7 +76,7 @@ const getAllItems = catchAsync(async (req, res, next) => {
       limit
     },
     sorting: {
-      sortBy: sortField,
+      sortBy,
       order: order === 1 ? 'asc' : 'desc'
     },
     search: req.query.search || '',
@@ -218,5 +217,5 @@ module.exports = {
   getItem,
   createItem,
   updateItem,
-  deleteItem
+  deleteItem,
 };

@@ -40,6 +40,7 @@ school-inventory-api/
 ├── middleware/
 ├── model/
 ├── route/
+├── scripts/
 ├── service/
 ├── tests/
 ├── util/
@@ -84,8 +85,48 @@ Variabel environment yang diperlukan:
 - `MONGO_URI`
 - `TEST_MONGO_URI`
 - `JWT_SECRET`
+- `EXTERNAL_API_KEY`
+- `ADMIN_NAME`
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
 
 Gunakan nilai konfigurasi milik sendiri. Jangan mengunggah file `.env` atau membagikan informasi rahasia ke repository publik.
+
+## Database Seeding
+
+Project menyediakan dua script untuk mengisi database.
+
+### 1. Seed Data Barang dan Kategori
+
+Script `scripts/seed.js` digunakan untuk mengisi database dengan data awal berupa 4 kategori dan 20 barang.
+
+Jalankan menggunakan:
+
+```bash
+npm run seed
+```
+
+**Perhatian:** Script ini menghapus seluruh data barang (`Item`) dan kategori (`Category`) yang sudah ada sebelum memasukkan data baru. Gunakan hanya pada database development atau database khusus pengujian. Jangan jalankan pada database production yang berisi data penting.
+
+### 2. Seed Admin
+
+Script `scripts/seedAdmin.js` digunakan untuk membuat akun administrator atau mengubah akun yang sudah ada menjadi admin.
+
+Pastikan variabel environment berikut sudah dikonfigurasi:
+
+- `ADMIN_NAME`
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
+
+Jalankan menggunakan:
+
+```bash
+npm run seed:admin
+```
+
+Script akan membuat akun admin baru jika email belum terdaftar, atau memperbarui role akun yang sudah ada menjadi `admin`.
+
+Simpan kredensial administrator secara aman dan jangan membagikan password melalui repository publik.
 
 ## Menjalankan Aplikasi
 
@@ -100,6 +141,15 @@ Server lokal berjalan pada:
 ```text
 http://localhost:5000
 ```
+
+## Akun Admin Demo
+
+Akun administrator tersedia untuk keperluan pengujian endpoint khusus admin.
+
+- Email: adminschoolinventory@gmail.com
+- Password: c78fdd9d560ea4b5ffe9839fd08686d6df30b3efdfeb3203f
+
+Akun admin memiliki akses untuk menguji pengelolaan barang dan kategori, verifikasi peminjaman, verifikasi pengembalian, serta Activity Log.
 
 ## API Documentation
 

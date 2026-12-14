@@ -1,4 +1,3 @@
-
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
@@ -6,6 +5,11 @@ const connectDB = require('./config/database');
 
 // Register Models
 require('./model/category');
+require('./model/item');
+require('./model/loan');
+require('./model/return');
+require('./model/user');
+require('./model/activityLog');
 
 // Routes
 const authRoute = require('./route/authRoute');
