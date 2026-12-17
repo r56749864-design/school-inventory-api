@@ -147,7 +147,7 @@ http://localhost:5000
 Akun administrator tersedia untuk keperluan pengujian endpoint khusus admin.
 
 - Email: adminschoolinventory@gmail.com
-- Password: c78fdd9d560ea4b5ffe9839fd08686d6df30b3efdfeb3203f
+- Password: (diberikan secara langsung kepada reviewer).
 
 Akun admin memiliki akses untuk menguji pengelolaan barang dan kategori, verifikasi peminjaman, verifikasi pengembalian, serta Activity Log.
 
