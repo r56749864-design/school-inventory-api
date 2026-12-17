@@ -23,7 +23,7 @@ RESTful API untuk mengelola inventaris sekolah, termasuk data barang, kategori, 
 - Pengajuan dan verifikasi peminjaman barang
 - Pengajuan dan verifikasi pengembalian barang
 - Riwayat peminjaman dan pengembalian
-- Filter, pencarian, pengurutan, dan pagination barang
+- Filter, pencarian, sorting menggunakan parameter `sortBy` dan `order` (`asc` atau `desc`), serta pagination barang
 - Filter Activity Log
 - Validasi input menggunakan express-validator
 - External Activity API dengan API Key

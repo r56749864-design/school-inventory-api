@@ -1,7 +1,9 @@
+
 const Item = require('../model/item');
 const AppError = require('../util/appError');
 const catchAsync = require('../util/catchAsync');
 const createActivityLog = require('../service/activityLogService');
+const { isMongoId } = require('validator');
 
 // Get All Items (Public) - Pagination, Filters, Sorting & Search
 const getAllItems = catchAsync(async (req, res, next) => {
@@ -29,6 +31,10 @@ const getAllItems = catchAsync(async (req, res, next) => {
   };
 
   if (req.query.category) {
+    if (!isMongoId(req.query.category)) {
+      throw new AppError('Category ID tidak valid', 400);
+    }
+
     filter.category = req.query.category;
   }
 
@@ -217,5 +223,5 @@ module.exports = {
   getItem,
   createItem,
   updateItem,
-  deleteItem,
+  deleteItem
 };
